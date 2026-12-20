@@ -5,6 +5,7 @@ use App\Http\Controllers\CustomerController;
 use App\Http\Controllers\EmployeeAuthController;
 use App\Http\Controllers\EmployeeController;
 use App\Http\Controllers\MenuItemController;
+use App\Http\Controllers\OrderController;
 use App\Http\Controllers\SectionController;
 use Illuminate\Support\Facades\Route;
 
@@ -16,17 +17,19 @@ Route::get('/', function () {
 Route::get('/menuitems', [MenuItemController::class, 'index'])->name('menuitems.index');
 Route::get('/sections', [SectionController::class, 'index'])->name('sections.index');
 
-/* ---------- Employee login ---------- */
+/* ---------- Employee login (Task 7: throttle 5 tries / minute) ---------- */
 Route::middleware('guest:employee')->group(function () {
     Route::get('/employee/login', [EmployeeAuthController::class, 'showLogin'])->name('employee.login');
-    Route::post('/employee/login', [EmployeeAuthController::class, 'login'])->name('employee.login.attempt');
+    Route::post('/employee/login', [EmployeeAuthController::class, 'login'])
+        ->middleware('throttle:5,1')
+        ->name('employee.login.attempt');
 });
 
 Route::post('/employee/logout', [EmployeeAuthController::class, 'logout'])
     ->middleware('auth:employee')
     ->name('employee.logout');
 
-/* ---------- Employee-only: change menu, sections, manage employees (Task 2) ---------- */
+/* ---------- Employee-only ---------- */
 Route::middleware('auth:employee')->group(function () {
     // menu items
     Route::get('/menuitems/create', [MenuItemController::class, 'create'])->name('menuitems.create');
@@ -42,7 +45,7 @@ Route::middleware('auth:employee')->group(function () {
     Route::put('/sections/{section}', [SectionController::class, 'update'])->name('sections.update');
     Route::delete('/sections/{section}', [SectionController::class, 'destroy'])->name('sections.destroy');
 
-    // employees (admin check lives inside the controller, Task 3)
+    // employees (admin check inside the controller)
     Route::get('/employees', [EmployeeController::class, 'index'])->name('employees.index');
     Route::get('/employees/create', [EmployeeController::class, 'create'])->name('employees.create');
     Route::post('/employees', [EmployeeController::class, 'store'])->name('employees.store');
@@ -50,18 +53,24 @@ Route::middleware('auth:employee')->group(function () {
     Route::put('/employees/{employee}', [EmployeeController::class, 'update'])->name('employees.update');
     Route::delete('/employees/{employee}', [EmployeeController::class, 'destroy'])->name('employees.destroy');
     Route::get('/employees/{employee}', [EmployeeController::class, 'show'])->name('employees.show');
+
+    // orders (Task 11)
+    Route::get('/orders', [OrderController::class, 'index'])->name('orders.index');
+    Route::patch('/orders/{order}/status', [OrderController::class, 'updateStatus'])->name('orders.status');
 });
 
 // Public show pages: AFTER the group, or "create" would be caught as an id.
 Route::get('/menuitems/{menuItem}', [MenuItemController::class, 'show'])->name('menuitems.show');
 Route::get('/sections/{section}', [SectionController::class, 'show'])->name('sections.show');
 
-/* ---------- Customers ---------- */
+/* ---------- Customers (Task 7: throttle on login) ---------- */
 Route::middleware('guest:customer')->group(function () {
     Route::get('/customers/register', [CustomerController::class, 'showRegister'])->name('customers.register');
     Route::post('/customers/register', [CustomerController::class, 'register'])->name('customers.register.store');
     Route::get('/customers/login', [CustomerController::class, 'showLogin'])->name('customers.login');
-    Route::post('/customers/login', [CustomerController::class, 'login'])->name('customers.login.attempt');
+    Route::post('/customers/login', [CustomerController::class, 'login'])
+        ->middleware('throttle:5,1')
+        ->name('customers.login.attempt');
 });
 
 Route::middleware('auth:customer')->group(function () {
@@ -72,4 +81,8 @@ Route::middleware('auth:customer')->group(function () {
     Route::post('/cart', [CartController::class, 'store'])->name('cart.store');
     Route::patch('/cart/{menuItem}', [CartController::class, 'update'])->name('cart.update');
     Route::delete('/cart/{menuItem}', [CartController::class, 'destroy'])->name('cart.destroy');
+
+    // orders (Tasks 9 + 10)
+    Route::post('/orders', [OrderController::class, 'store'])->name('orders.store');
+    Route::get('/my-orders', [OrderController::class, 'mine'])->name('orders.mine');
 });

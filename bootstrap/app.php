@@ -12,14 +12,17 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        // Task 1 + 2: employee-only areas send guests to the EMPLOYEE login.
-        $employeeArea = ['employee', 'employee/*', 'employees', 'employees/*', 'menuitems/*', 'sections/*'];
+        // Is this request for the employee side of the site?
+        $isEmployeeArea = fn (Request $request): bool =>
+            $request->is('employee', 'employee/*', 'employees', 'employees/*', 'menuitems/*', 'sections/*')
+            // /orders is shared: only "POST /orders" (place an order) belongs to customers.
+            || ($request->is('orders', 'orders/*') && ! $request->isMethod('POST'));
 
-        $middleware->redirectGuestsTo(fn (Request $request) => $request->is(...$employeeArea)
+        $middleware->redirectGuestsTo(fn (Request $request) => $isEmployeeArea($request)
             ? route('employee.login')
             : route('customers.login'));
 
-        $middleware->redirectUsersTo(fn (Request $request) => $request->is(...$employeeArea)
+        $middleware->redirectUsersTo(fn (Request $request) => $isEmployeeArea($request)
             ? route('employees.index')
             : route('customers.me'));
     })

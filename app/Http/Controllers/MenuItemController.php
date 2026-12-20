@@ -53,6 +53,12 @@ class MenuItemController extends Controller
 
     public function destroy(MenuItem $menuItem)
     {
+        // Old orders keep a foreign key to the item, so deleting it would crash.
+        if ($menuItem->orderItems()->exists()) {
+            return redirect()->route('menuitems.index')
+                ->with('error', 'This item is part of past orders and cannot be deleted.');
+        }
+
         $menuItem->delete();
 
         return redirect()->route('menuitems.index')

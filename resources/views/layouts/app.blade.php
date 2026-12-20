@@ -28,23 +28,30 @@
     <a href="{{ url('/') }}">Home</a>
     <a href="{{ route('menuitems.index') }}">Menu</a>
     <a href="{{ route('sections.index') }}">Sections</a>
-    <a href="{{ route('cart.index') }}">Cart</a>
+    @auth('customer')
+        <a href="{{ route('cart.index') }}">Cart</a>
+        <a href="{{ route('orders.mine') }}">My orders</a>
+    @endauth
     <span class="spacer"></span>
     @auth('employee')
+        <a href="{{ route('orders.index') }}">Orders</a>
         <a href="{{ route('employees.index') }}">Employees</a>
         <form class="inline" method="POST" action="{{ route('employee.logout') }}">
             @csrf
             <button type="submit">Log out ({{ auth('employee')->user()->name }})</button>
         </form>
-    @else
-        @auth('customer')
-            <a href="{{ route('customers.me') }}">My profile</a>
-        @else
+    @endauth
+    @auth('customer')
+        <a href="{{ route('customers.me') }}">My profile</a>
+    @endauth
+    @guest('customer')
+        @guest('employee')
+            <a href="{{ route('cart.index') }}">Cart</a>
             <a href="{{ route('customers.login') }}">Customer login</a>
             <a href="{{ route('customers.register') }}">Register</a>
             <a href="{{ route('employee.login') }}">Employee login</a>
-        @endauth
-    @endauth
+        @endguest
+    @endguest
 </nav>
 <main>
     @if (session('success'))

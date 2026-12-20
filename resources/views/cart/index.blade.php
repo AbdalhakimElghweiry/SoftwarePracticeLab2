@@ -2,6 +2,7 @@
 @section('title', 'My cart')
 @section('content')
 <h1>My cart</h1>
+@error('cart') <div class="alert alert-error">{{ $message }}</div> @enderror
 
 <table>
     <tr><th>Item</th><th>Section</th><th>Price</th><th>Qty</th><th>Subtotal</th><th></th></tr>
@@ -32,6 +33,13 @@
     @endforelse
     <tr><th colspan="4">Total</th><th colspan="2">{{ $total }}</th></tr>
 </table>
+
+@if ($cartItems->isNotEmpty())
+    <form method="POST" action="{{ route('orders.store') }}" style="margin-top:12px">
+        @csrf
+        <button type="submit">Place order</button>
+    </form>
+@endif
 
 <h2>Add items</h2>
 <table>

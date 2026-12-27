@@ -4,6 +4,7 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
+// Default Laravel migration for background jobs (queues).
 return new class extends Migration
 {
     /**
@@ -11,6 +12,7 @@ return new class extends Migration
      */
     public function up(): void
     {
+        // Jobs waiting to run.
         Schema::create('jobs', function (Blueprint $table) {
             $table->id();
             $table->string('queue')->index();
@@ -21,6 +23,7 @@ return new class extends Migration
             $table->unsignedInteger('created_at');
         });
 
+        // Progress of groups of jobs.
         Schema::create('job_batches', function (Blueprint $table) {
             $table->string('id')->primary();
             $table->string('name');
@@ -34,6 +37,7 @@ return new class extends Migration
             $table->integer('finished_at')->nullable();
         });
 
+        // Jobs that failed, with the error.
         Schema::create('failed_jobs', function (Blueprint $table) {
             $table->id();
             $table->string('uuid')->unique();
@@ -52,6 +56,7 @@ return new class extends Migration
      */
     public function down(): void
     {
+        // Remove the three tables.
         Schema::dropIfExists('jobs');
         Schema::dropIfExists('job_batches');
         Schema::dropIfExists('failed_jobs');

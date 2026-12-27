@@ -6,8 +6,10 @@ use App\Models\Order;
 use App\Models\Section;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
+// Tests for ordering. RefreshDatabase gives every test a clean database.
 uses(RefreshDatabase::class);
 
+// Helper: create a customer.
 function orderCustomer(string $email = 'sam@example.com', string $phone = '0911111111'): Customer
 {
     return Customer::create([
@@ -15,6 +17,7 @@ function orderCustomer(string $email = 'sam@example.com', string $phone = '09111
     ]);
 }
 
+// Helper: create a menu item, making sure the sections exist first.
 function orderItem(string $name, int $price): MenuItem
 {
     Section::firstOrCreate(['id' => 1], ['name' => 'Starters']);
@@ -23,6 +26,7 @@ function orderItem(string $name, int $price): MenuItem
     return MenuItem::create(['name' => $name, 'price' => $price, 'section_id' => 2]);
 }
 
+// Placing an order saves the lines and total, and empties the cart.
 it('turns the cart into an order, keeps the price, and empties the cart (task 9)', function () {
     $customer = orderCustomer();
     $cola = orderItem('Cola', 3);
@@ -45,6 +49,7 @@ it('turns the cart into an order, keeps the price, and empties the cart (task 9)
     expect($order->items()->where('menu_item_id', $cola->id)->first()->price)->toBe(3);
 });
 
+// No order is created from an empty cart.
 it('refuses to order an empty cart', function () {
     $this->actingAs(orderCustomer(), 'customer')
         ->from('/cart')
@@ -55,10 +60,12 @@ it('refuses to order an empty cart', function () {
     expect(Order::count())->toBe(0);
 });
 
+// You must be logged in to order.
 it('sends a guest who posts an order to the customer login', function () {
     $this->post('/orders')->assertRedirect('/customers/login');
 });
 
+// Customers cannot see each other's orders.
 it('shows a customer only their own orders (task 10)', function () {
     $sam = orderCustomer();
     $other = orderCustomer('other@example.com', '0922222222');
@@ -76,6 +83,7 @@ it('shows a customer only their own orders (task 10)', function () {
         ->assertDontSee("Order #{$theirs->id}");
 });
 
+// Employees update the status and the customer sees the change.
 it('lets an employee see all orders and change the status (task 11)', function () {
     $sam = orderCustomer();
     $item = orderItem('Cola', 3);
@@ -94,6 +102,7 @@ it('lets an employee see all orders and change the status (task 11)', function (
         ->get('/my-orders')->assertSee('preparing');
 });
 
+// Only the four allowed statuses pass validation.
 it('rejects an invalid status', function () {
     $sam = orderCustomer();
     $order = Order::create(['customer_id' => $sam->id, 'total' => 3]);
@@ -103,6 +112,7 @@ it('rejects an invalid status', function () {
         ->assertSessionHasErrors('status');
 });
 
+// The employee order page is protected.
 it('keeps customers out of the employee orders page and guests on the employee login', function () {
     $this->get('/orders')->assertRedirect('/employee/login');
 
@@ -111,6 +121,7 @@ it('keeps customers out of the employee orders page and guests on the employee l
         ->assertRedirect('/employee/login');
 });
 
+// Ordered items are kept, so order history stays complete.
 it('does not delete a menu item that is part of an order', function () {
     $sam = orderCustomer();
     $item = orderItem('Cola', 3);
@@ -125,6 +136,7 @@ it('does not delete a menu item that is part of an order', function () {
     $this->assertDatabaseHas('menu_items', ['id' => $item->id]);
 });
 
+// The 6th attempt within a minute is blocked (HTTP 429).
 it('throttles customer login after 5 tries per minute (task 7)', function () {
     orderCustomer();
 

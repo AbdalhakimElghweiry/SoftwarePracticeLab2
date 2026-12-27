@@ -4,6 +4,7 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
+// Creates the employees table.
 return new class extends Migration
 {
     public function up(): void
@@ -15,6 +16,7 @@ return new class extends Migration
             $table->string('name');
             $table->string('role');
             $table->string('password');
+            // The email is used to log in, so no two employees can share one.
             $table->string('email')->unique();
             $table->timestamps();
         });
@@ -22,6 +24,7 @@ return new class extends Migration
 
     public function down(): void
     {
+        // Remove the table.
         Schema::dropIfExists('employees');
     }
 };

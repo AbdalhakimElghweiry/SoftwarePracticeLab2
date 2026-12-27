@@ -15,10 +15,12 @@ return [
             'driver' => 'session',
             'provider' => 'users',
         ],
+        // Login for customers: session based, using the "customers" provider below.
         'customer' => [
             'driver' => 'session',
             'provider' => 'customers',
         ],
+        // Login for employees: separate from customers.
         'employee' => [
             'driver' => 'session',
             'provider' => 'employees',
@@ -30,10 +32,12 @@ return [
             'driver' => 'eloquent',
             'model' => env('AUTH_MODEL', App\Models\User::class),
         ],
+        // Where customer accounts come from: the Customer model.
         'customers' => [
             'driver' => 'eloquent',
             'model' => Customer::class,
         ],
+        // Where employee accounts come from: the Employee model.
         'employees' => [
             'driver' => 'eloquent',
             'model' => Employee::class,

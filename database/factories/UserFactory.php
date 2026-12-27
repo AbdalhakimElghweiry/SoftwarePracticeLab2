@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
 
+// Default Laravel factory for fake users. This app has no User model, so it is not used.
 /**
  * @extends Factory<User>
  */
@@ -24,6 +25,7 @@ class UserFactory extends Factory
      */
     public function definition(): array
     {
+        // Fake values for each column.
         return [
             'name' => fake()->name(),
             'email' => fake()->unique()->safeEmail(),

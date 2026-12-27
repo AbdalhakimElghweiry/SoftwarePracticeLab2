@@ -4,6 +4,9 @@ namespace App\Providers;
 
 use Illuminate\Support\ServiceProvider;
 
+/**
+ * The place for app-wide setup code. Nothing is needed here yet.
+ */
 class AppServiceProvider extends ServiceProvider
 {
     /**

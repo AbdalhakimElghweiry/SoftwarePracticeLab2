@@ -1,5 +1,10 @@
 <?php
 
+/*
+| All web routes. Each one links a URL and HTTP method to a controller method.
+| name() gives a route a name for route() links; middleware() adds checks
+| that run before the controller.
+*/
 use App\Http\Controllers\CartController;
 use App\Http\Controllers\CustomerController;
 use App\Http\Controllers\EmployeeAuthController;
@@ -9,6 +14,7 @@ use App\Http\Controllers\OrderController;
 use App\Http\Controllers\SectionController;
 use Illuminate\Support\Facades\Route;
 
+// Home page.
 Route::get('/', function () {
     return view('welcome');
 });
@@ -18,6 +24,7 @@ Route::get('/menuitems', [MenuItemController::class, 'index'])->name('menuitems.
 Route::get('/sections', [SectionController::class, 'index'])->name('sections.index');
 
 /* ---------- Employee login (Task 7: throttle 5 tries / minute) ---------- */
+// guest:employee = only for employees who are NOT logged in.
 Route::middleware('guest:employee')->group(function () {
     Route::get('/employee/login', [EmployeeAuthController::class, 'showLogin'])->name('employee.login');
     Route::post('/employee/login', [EmployeeAuthController::class, 'login'])
@@ -25,11 +32,13 @@ Route::middleware('guest:employee')->group(function () {
         ->name('employee.login.attempt');
 });
 
+// Log out: only for a logged-in employee.
 Route::post('/employee/logout', [EmployeeAuthController::class, 'logout'])
     ->middleware('auth:employee')
     ->name('employee.logout');
 
 /* ---------- Employee-only ---------- */
+// auth:employee = everything in this group needs an employee login.
 Route::middleware('auth:employee')->group(function () {
     // menu items
     Route::get('/menuitems/create', [MenuItemController::class, 'create'])->name('menuitems.create');
@@ -64,6 +73,7 @@ Route::get('/menuitems/{menuItem}', [MenuItemController::class, 'show'])->name('
 Route::get('/sections/{section}', [SectionController::class, 'show'])->name('sections.show');
 
 /* ---------- Customers (Task 7: throttle on login) ---------- */
+// Register and login pages, only for customers who are NOT logged in.
 Route::middleware('guest:customer')->group(function () {
     Route::get('/customers/register', [CustomerController::class, 'showRegister'])->name('customers.register');
     Route::post('/customers/register', [CustomerController::class, 'register'])->name('customers.register.store');
@@ -73,6 +83,7 @@ Route::middleware('guest:customer')->group(function () {
         ->name('customers.login.attempt');
 });
 
+// Profile, cart and orders: need a customer login.
 Route::middleware('auth:customer')->group(function () {
     Route::get('/customers/me', [CustomerController::class, 'me'])->name('customers.me');
     Route::post('/customers/logout', [CustomerController::class, 'logout'])->name('customers.logout');
